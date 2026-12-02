@@ -56,11 +56,6 @@ static void configure_imu(void)
     ESP_ERROR_CHECK(i2c_master_transmit(imu, enable, sizeof(enable), 50));
 }
 
-static int16_t axis(const uint8_t *p)
-{
-    return (int16_t)((uint16_t)p[0] << 8 | p[1]);
-}
-
 static void dump_capture(void)
 {
     int64_t origin = capture_at(&capture, PRE).us;
@@ -79,23 +74,14 @@ void app_main(void)
     sampler = xTaskGetCurrentTaskHandle();
     configure_imu();
     puts("Sampling at 100 Hz; allow two seconds to arm.");
-    int64_t previous = 0;
     for (;;) {
         uint32_t pending = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
         uint8_t raw[6];
         int64_t now = esp_timer_get_time();
-        if (pending != 1 || (previous && now - previous > 15000)) capture_reset(&capture);
-        if (!pending || read_registers(0x3b, raw, sizeof(raw)) != ESP_OK) {
-            capture_reset(&capture);
-            previous = 0;
-            continue;
-        }
-        previous = now;
-        sample_t s = {now, axis(raw), axis(raw + 2), axis(raw + 4)};
-        if (capture_push(&capture, s)) {
+        bool read_ok = pending && read_registers(0x3b, raw, sizeof(raw)) == ESP_OK;
+        if (capture_reading(&capture, pending, now, read_ok ? raw : NULL)) {
             dump_capture();
             capture_reset(&capture);
-            previous = 0;
             ulTaskNotifyTake(pdTRUE, 0);
         }
     }

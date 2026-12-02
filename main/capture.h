@@ -17,3 +17,6 @@ typedef struct {
 void capture_reset(capture_t *c);
 bool capture_push(capture_t *c, sample_t sample);
 sample_t capture_at(const capture_t *c, unsigned index);
+
+// A missing reading or a discontinuity discards any unfinished event.
+bool capture_reading(capture_t *c, uint32_t pending, int64_t us, const uint8_t *axes);

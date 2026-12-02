@@ -35,6 +35,6 @@ gcc -std=c11 -Wall -Wextra -Werror -Imain tests/test_core.c main/capture.c -o te
 ./test_capture
 ```
 
-The test drives the same ring code used on the ESP32 through an early impact, wraparound, a negative-axis impact and reset. For a bench check, record one stationary period and one tap. Verify 401 ordered timestamps, one zero and approximately two seconds on either side.
+The host suite checks the 2 g boundary, signed full-scale readings, every ring position and all 401 timestamps and axis values against an independent trace. It interrupts acquisition just before completion using a timeout, a missing I²C reading, coalesced interrupts or a gap above 15 ms, then checks that the next event contains only fresh samples. CI also runs the suite with address and undefined-behavior sanitizers. For a bench check, record one stationary period and one tap. Verify 401 ordered timestamps, one zero and approximately two seconds on either side.
 
 [MPU6050 register map](https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Register-Map1.pdf) · [ESP-IDF I²C driver](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32/api-reference/peripherals/i2c.html)

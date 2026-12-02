@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test firmware logic on host
-        run: gcc -std=c11 -Wall -Wextra -Werror -Imain tests/test_core.c main/capture.c -o /tmp/test_core && /tmp/test_core
+        run: gcc -fsanitize=address,undefined -fno-sanitize-recover=all -std=c11 -Wall -Wextra -Werror -Imain tests/test_core.c main/capture.c -o /tmp/test_core && /tmp/test_core
       - name: Build for ESP32
         shell: bash
         run: |
